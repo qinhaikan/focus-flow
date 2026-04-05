@@ -1,0 +1,201 @@
+﻿<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Focus Flow 番茄鐘</title>
+  <meta name="description" content="Focus Flow 是可在手機上使用的番茄鐘網頁版，內建待辦清單、優先級、行事曆和專注時長紀錄。">
+  <meta name="theme-color" content="#cc5f2f">
+  <meta property="og:title" content="Focus Flow 番茄鐘">
+  <meta property="og:description" content="番茄鐘、待辦清單、優先排序、月曆安排和專注時長紀錄整合在同一頁。">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero-card">
+      <div>
+        <p class="eyebrow">Mobile Focus Planner</p>
+        <h1>Focus Flow</h1>
+        <p class="hero-copy">把番茄鐘、待辦清單、優先排序、月曆安排和專注時長紀錄放在同一頁。</p>
+      </div>
+      <div class="hero-badge">
+        <span id="today-label"></span>
+        <strong id="today-focus-total">0 分鐘</strong>
+      </div>
+    </header>
+
+    <main class="dashboard">
+      <section class="panel timer-panel">
+        <div class="panel-head">
+          <div>
+            <p class="panel-kicker">專注計時</p>
+            <h2>番茄鐘</h2>
+          </div>
+          <div class="mode-chips" id="mode-chips">
+            <button class="mode-chip active" type="button" data-mode="focus">專注</button>
+            <button class="mode-chip" type="button" data-mode="shortBreak">短休息</button>
+            <button class="mode-chip" type="button" data-mode="longBreak">長休息</button>
+          </div>
+        </div>
+
+        <div class="timer-ring">
+          <div class="timer-ring-inner">
+            <span id="timer-mode-label">專注模式</span>
+            <strong id="timer-display">25:00</strong>
+            <small id="timer-task-label">目前未選擇任務</small>
+          </div>
+        </div>
+
+        <div class="timer-actions">
+          <button id="start-pause-btn" class="primary-btn" type="button">開始</button>
+          <button id="reset-btn" class="ghost-btn" type="button">重設</button>
+          <button id="log-session-btn" class="ghost-btn" type="button">手動記錄本次時段</button>
+        </div>
+
+        <div class="timer-settings">
+          <label>
+            <span>專注分鐘</span>
+            <input id="focus-minutes" type="number" min="5" max="90" value="25">
+          </label>
+          <label>
+            <span>短休息</span>
+            <input id="short-break-minutes" type="number" min="1" max="30" value="5">
+          </label>
+          <label>
+            <span>長休息</span>
+            <input id="long-break-minutes" type="number" min="5" max="45" value="15">
+          </label>
+        </div>
+      </section>
+
+      <section class="panel summary-panel">
+        <div class="panel-head">
+          <div>
+            <p class="panel-kicker">今天概況</p>
+            <h2>專注摘要</h2>
+          </div>
+        </div>
+        <div class="stats-grid" id="stats-grid"></div>
+      </section>
+
+      <section class="panel tasks-panel">
+        <div class="panel-head">
+          <div>
+            <p class="panel-kicker">Task Board</p>
+            <h2>待辦清單</h2>
+          </div>
+          <span id="task-count-label">0 件待辦</span>
+        </div>
+
+        <form id="task-form" class="stack-form">
+          <label>
+            <span>事情名稱</span>
+            <input type="text" id="task-title" name="title" placeholder="例如：寫企劃第一版" required>
+          </label>
+          <label>
+            <span>優先程度</span>
+            <select id="task-priority" name="priority">
+              <option value="high">高優先</option>
+              <option value="medium">中優先</option>
+              <option value="low">低優先</option>
+            </select>
+          </label>
+          <label>
+            <span>分類</span>
+            <select id="task-category" name="category">
+              <option value="work">工作</option>
+              <option value="home">居家</option>
+              <option value="event">活動</option>
+              <option value="study">學習</option>
+              <option value="other">其他</option>
+            </select>
+          </label>
+          <label>
+            <span>安排日期</span>
+            <input type="date" id="task-date" name="date" required>
+          </label>
+          <label>
+            <span>預估分鐘</span>
+            <input type="number" id="task-estimate" name="estimate" min="5" step="5" placeholder="50">
+          </label>
+          <label>
+            <span>備註</span>
+            <textarea id="task-note" name="note" rows="3" placeholder="拆解重點或提醒自己先做哪一段"></textarea>
+          </label>
+          <button class="primary-btn" type="submit">新增待辦</button>
+        </form>
+
+        <div class="task-toolbar">
+          <label>
+            <span>篩選</span>
+            <select id="task-filter">
+              <option value="all">全部</option>
+              <option value="today">今天</option>
+              <option value="open">未完成</option>
+              <option value="done">已完成</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="task-list" class="task-list"></div>
+      </section>
+
+      <section class="panel calendar-panel">
+        <div class="panel-head">
+          <div>
+            <p class="panel-kicker">Calendar</p>
+            <h2>行事曆</h2>
+          </div>
+          <div class="calendar-nav">
+            <button id="prev-month-btn" class="icon-btn" type="button" aria-label="上個月">‹</button>
+            <strong id="calendar-title"></strong>
+            <button id="next-month-btn" class="icon-btn" type="button" aria-label="下個月">›</button>
+          </div>
+        </div>
+
+        <div class="calendar-weekdays">
+          <span>日</span>
+          <span>一</span>
+          <span>二</span>
+          <span>三</span>
+          <span>四</span>
+          <span>五</span>
+          <span>六</span>
+        </div>
+        <div id="calendar-grid" class="calendar-grid"></div>
+
+        <div class="calendar-agenda">
+          <div class="agenda-head">
+            <h3 id="agenda-title">當日安排</h3>
+            <span id="agenda-count"></span>
+          </div>
+          <div id="agenda-list" class="agenda-list"></div>
+        </div>
+      </section>
+
+      <section class="panel history-panel">
+        <div class="panel-head">
+          <div>
+            <p class="panel-kicker">History</p>
+            <h2>時長紀錄</h2>
+          </div>
+        </div>
+        <div id="session-list" class="session-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <template id="empty-card-template">
+    <article class="empty-card">
+      <p>目前還沒有資料</p>
+      <span>新增第一筆內容後，這裡就會出現。</span>
+    </article>
+  </template>
+
+  <script src="./script.js"></script>
+</body>
+</html>
